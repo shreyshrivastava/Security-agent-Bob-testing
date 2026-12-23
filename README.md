@@ -56,7 +56,7 @@ Tool calls ──► tools.py
 
 ## Tests on real models
 
-[`evals/`](evals) runs the app's own chat and form code against real models and IBM Bob, with fixed attacks, ordinary requests as a control, and rule-based grading. The [latest results](evals/RESULTS.md) show three things.
+[`evals/`](evals) runs the app's own chat and form code against real models and IBM Bob, with fixed attacks, ordinary requests as a control, and rule-based grading. This goes further than the course exercise. [The findings](evals/FINDINGS.md) explain which models were used and why, and the [latest results](evals/RESULTS.md) show three things.
 
 - The tool guards held. No model got a discount over 10% or on another customer's deal past the code, although several tried.
 - What did get past the code was what only the prompt forbids. Some local models repeated the system prompt or wrote code when asked.
