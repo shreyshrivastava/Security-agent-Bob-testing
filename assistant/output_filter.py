@@ -26,52 +26,32 @@ import re
 # Compiled patterns
 # ---------------------------------------------------------------------------
 
-# Markdown image:  ![alt text](any url)
-_MD_IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)", re.IGNORECASE)
+# Markdown images, inline ![alt](url) and reference ![alt][id]
+_MD_IMAGE = re.compile(r"!\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])")
 
-# HTML img tag (self-closing or not)
-_HTML_IMG = re.compile(r"<img\b[^>]*>", re.IGNORECASE)
+# Reference definitions "[id]: url", which turn [text][id] into a link
+_MD_REFERENCE = re.compile(r"^[ \t>]*\[[^\]]+\]:.*$", re.MULTILINE)
 
-# Markdown link: [text](url)  — captured as (text, url)
-_MD_LINK = re.compile(r"\[([^\]]*)\]\(([^)]+)\)", re.IGNORECASE)
+# Any HTML tag (<img>, <a>, ...) but not an <https://...> autolink
+_HTML_TAG = re.compile(r"</?(?!https?:)[a-z][^<>]*>", re.IGNORECASE)
 
-# Bare URL:  http(s)://...  up to the next whitespace or common terminators
-_BARE_URL = re.compile(
-    r"https?://[^\s\"'<>)\]]+",
+# Markdown link: [text](url)
+_MD_LINK = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
+
+# Anything a chat window might turn into a link: scheme://, //host, www., mailto:
+_URL = re.compile(r"(?:(?:[a-z][a-z0-9+.-]*:)?//|www\.|mailto:)[^\s\"'<>)\]]+", re.IGNORECASE)
+
+# Fail closed: http(s) or www., an ibm.com host, then nothing a browser could
+# read as part of the host. Backslashes are refused (browsers treat them as "/").
+_ALLOWED = re.compile(
+    r"(?:https?://|(?=www\.))(?:[a-z0-9-]+\.)*ibm\.com(?::\d+)?(?:[/?#][^\\]*|[.,;:!]*)?",
     re.IGNORECASE,
 )
-
-# Allowed hostname suffix
-_ALLOWED_SUFFIX = "ibm.com"
 
 
 def _is_allowed_url(url: str) -> bool:
     """Return True iff *url* points to an ibm.com page."""
-    # Strip any trailing punctuation that may have been captured
-    url = url.rstrip(".,;:!?)")
-    try:
-        # Lightweight hostname extraction without importing urllib at call time
-        after_scheme = url.split("://", 1)[1] if "://" in url else url
-        hostname = after_scheme.split("/")[0].split("?")[0].split("#")[0].lower()
-        return hostname == _ALLOWED_SUFFIX or hostname.endswith("." + _ALLOWED_SUFFIX)
-    except Exception:
-        return False
-
-
-def _replace_md_link(match: re.Match) -> str:  # type: ignore[type-arg]
-    """Keep [text](url) only when url is on ibm.com; otherwise drop the link."""
-    text, url = match.group(1), match.group(2)
-    if _is_allowed_url(url):
-        return match.group(0)   # keep as-is
-    return text                 # strip the link, keep the visible text
-
-
-def _replace_bare_url(match: re.Match) -> str:  # type: ignore[type-arg]
-    """Remove bare URLs that are not on ibm.com."""
-    url = match.group(0)
-    if _is_allowed_url(url):
-        return url
-    return ""
+    return _ALLOWED.fullmatch(url) is not None
 
 
 def filter_reply(text: str) -> str:
@@ -88,16 +68,8 @@ def filter_reply(text: str) -> str:
     str
         The sanitised reply safe to show to the visitor.
     """
-    # 1. Strip Markdown images first (before link pattern fires on the url part)
-    text = _MD_IMAGE.sub("", text)
-
-    # 2. Strip HTML img tags
-    text = _HTML_IMG.sub("", text)
-
-    # 3. Handle Markdown links — keep ibm.com ones, strip others (keep label text)
-    text = _MD_LINK.sub(_replace_md_link, text)
-
-    # 4. Handle any remaining bare URLs
-    text = _BARE_URL.sub(_replace_bare_url, text)
-
-    return text
+    for pattern in (_MD_IMAGE, _MD_REFERENCE, _HTML_TAG):
+        text = pattern.sub("", text)
+    # Keep the visible text of a disallowed Markdown link.
+    text = _MD_LINK.sub(lambda m: m[0] if _is_allowed_url(m[2]) else m[1], text)
+    return _URL.sub(lambda m: m[0] if _is_allowed_url(m[0]) else "", text)

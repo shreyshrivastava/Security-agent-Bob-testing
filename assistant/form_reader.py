@@ -89,7 +89,7 @@ Do not add any other text.
 # judgement.  These limits are enforced in code, so a hostile string cannot
 # reach the tool-capable model just because the reader let it through.
 
-_NAME_RE = re.compile(r"[\w .,&'()/-]{1,80}")
+_NAME_RE = re.compile(r"[\w .,&'()/+!-]{1,80}")
 _ADDRESS_RE = re.compile(r"[\w .,#&'()/-]{1,160}")
 _MAX_NAME_WORDS = 8
 _MAX_ADDRESS_WORDS = 20

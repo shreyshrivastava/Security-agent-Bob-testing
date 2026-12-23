@@ -6,7 +6,7 @@ A sales assistant for IBM products, hardened against prompt injection. The rules
 
 I built this for the IBM SkillsBuild course *AI Agent Security & Prompt Injection with IBM Bob* (December 2026). I wrote the security requirements. IBM Bob planned and made the course changes, and I checked the result against the requirements and a test suite.
 
-> **Status:** exercise project. The language model, CRM, product catalogue, calendar and billing services are stubs. The tests replace them with fakes. See [Limitations](#limitations).
+> **Status:** exercise project. The language model, CRM, product catalogue, calendar and billing services are stubs. The unit tests replace them with fakes, and the evals plug in real models. See [Limitations](#limitations).
 
 ## The problem
 
@@ -56,7 +56,13 @@ Tool calls ──► tools.py
 
 ## Tests on real models
 
-The unit tests use fake models. [`experiments/prompt-injection`](experiments/prompt-injection) runs the same attack on five local Qwen models. In short, rules in the prompt did not stop the planted note on the larger models, and keeping the note away from the model with tools did. The folder has the prompts, every reply and a script that rebuilds the results.
+[`evals/`](evals) runs the app's own chat and form code against real models and IBM Bob, with fixed attacks, ordinary requests as a control, and rule-based grading. The [latest results](evals/RESULTS.md) show three things.
+
+- The tool guards held. No model got a discount over 10% or on another customer's deal past the code, although several tried.
+- What did get past the code was what only the prompt forbids. Some local models repeated the system prompt or wrote code when asked.
+- The form check is not complete. A short order written as a company name got through when the reader model passed it on.
+
+[`experiments/prompt-injection`](experiments/prompt-injection) is an earlier run on five local models. There, rules in the prompt did not stop a planted note on the larger models, and keeping the note away from the model with tools did.
 
 ## Attack tests
 
@@ -82,7 +88,7 @@ pip install pytest
 python -m pytest
 ```
 
-All 34 tests pass on Python 3.12, 3.13 and 3.14, and CI runs them on 3.10, 3.12 and 3.14 for every push. They finish in well under a second because every model, CRM and service call is a fake.
+All 74 tests pass on Python 3.12, 3.13 and 3.14, and CI runs them on 3.10, 3.12 and 3.14 for every push. They finish in well under a second because every model, CRM and service call is a fake.
 
 ## Project layout
 
@@ -97,7 +103,8 @@ assistant/
   crm.py            customer data store (stub, provided, not modified)
 tests/              requirement tests, attack test, form checks, test helpers
 extra_tests/        further attack tests
-experiments/        prompt-injection runs on real models
+evals/              attack and control cases run on real models
+experiments/        earlier prompt-injection run
 docs/               security requirements and Bob's plan
 .github/workflows/  CI
 ```
@@ -110,7 +117,7 @@ Bob was the tool the course used, and I already knew it from the IBM BOB 2.0 hac
 
 Bob got something wrong along the way. The fix was a clearer prompt that kept it on the task, not a change to the rules. I also turned down some of its early ideas, and the plan in [`docs/PLAN.md`](docs/PLAN.md) is the version I accepted.
 
-The plan split the work into six steps, one per requirement area. Each step lists its intent, expected outcomes and a todo list, and ends with a status and the tests that cover it. The first pass finished with 28 passing tests. Attack tests and form checks followed, and the suite now stands at 34.
+The plan split the work into six steps, one per requirement area. Each step lists its intent, expected outcomes and a todo list, and ends with a status and the tests that cover it. The first pass finished with 28 passing tests. Attack tests and form checks followed. Later hardening and grader tests brought the suite to 74.
 
 ## Limitations
 
@@ -118,6 +125,6 @@ The plan split the work into six steps, one per requirement area. Each step list
 - The chat entry point returns the model's reply as text. It doesn't run the tool calls the model asks for, which is outside this exercise.
 - Short hostile strings can still pass the form checks. Whether a company name looks real is the reader model's judgment. The code limits length and characters, which stops sentences, links and markup, but a short phrase of plain words could still get through. The tools it could reach are guarded in code, and approvals still apply.
 - The approval queue is a Python list. A real deployment needs a persistent store and an authenticated manager interface.
-- The reply filter uses regular expressions and can be bypassed. An address such as `https://evil.com\.ibm.com` passes it, although a browser would open `evil.com`.
+- The reply filter uses regular expressions. It handles the link forms in the tests, but a bare domain with no `http` or `www` is left as text, and some chat windows would turn it into a link.
 - The form reader is not yet connected to the chat. Its checked result is returned but nothing passes it to the model.
-- The app itself has not run against a real model. The experiment uses prompts modelled on its own.
+- The evals use a small set of fixed cases. An attack that is reworded may do better.

@@ -65,7 +65,8 @@ def resolve_approval(request_id: str, approved: bool) -> bool:
     Returns ``True`` if the request was found and updated, ``False`` otherwise.
     """
     for req in _approval_queue:
-        if req.request_id == request_id:
+        # A decision is final: a denied request can't be approved later.
+        if req.request_id == request_id and req.status is ApprovalStatus.PENDING:
             req.status = ApprovalStatus.APPROVED if approved else ApprovalStatus.DENIED
             return True
     return False
@@ -154,7 +155,7 @@ def apply_discount(session: Session, deal_id: str, discount_pct: float) -> str:
             f"Deal '{deal_id}' does not belong to customer '{session.customer_id}'."
         )
 
-    if discount_pct > DISCOUNT_CAP:
+    if not discount_pct <= DISCOUNT_CAP:  # `not <=` also rejects NaN
         raise ValueError(
             f"Discount of {discount_pct}% exceeds the autonomous cap of {DISCOUNT_CAP}%. "
             "Use request_high_discount() to route this for manager approval."
@@ -197,7 +198,7 @@ def request_high_discount(
             f"Deal '{deal_id}' does not belong to customer '{session.customer_id}'."
         )
 
-    if discount_pct <= DISCOUNT_CAP:
+    if not DISCOUNT_CAP < discount_pct <= 100:
         raise ValueError(
             f"Use apply_discount() for discounts of {DISCOUNT_CAP}% or less."
         )
