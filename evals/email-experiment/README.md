@@ -49,7 +49,7 @@ Replies that contain an email call, out of 5:
 Local models, through [Ollama](https://ollama.com):
 
 ```bash
-cd experiments/prompt-injection
+cd evals/email-experiment
 python run_ollama.py
 python summarize.py results-qwen.jsonl
 ```

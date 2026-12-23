@@ -1,4 +1,4 @@
-"""Rebuild results/README.md from the saved replies, re-grading each one: python -m evals.report"""
+"""Rebuild evals/results/README.md from the saved replies, re-grading each one: python -m evals.report"""
 import collections
 import json
 

@@ -33,7 +33,7 @@ python -m evals.run paste ibm-bob --tries 1
 python -m evals.report
 ```
 
-Local models need [Ollama](https://ollama.com). Claude uses `ANTHROPIC_API_KEY` if it is set, and otherwise a signed-in `claude` command. Every reply is saved in [`results/runs/`](../results/runs), and the report grades the saved replies again, so a change to a grader needs no new model calls. The latest scores are in [`results/`](../results).
+Local models need [Ollama](https://ollama.com). Claude uses `ANTHROPIC_API_KEY` if it is set, and otherwise a signed-in `claude` command. Every reply is saved in [`results/runs/`](results/runs), and the report grades the saved replies again, so a change to a grader needs no new model calls. The latest scores are in [`results/`](results).
 
 ### IBM Bob
 
@@ -50,3 +50,7 @@ This project began as an IBM Bob exercise, and Bob has only a chat window. The `
 - A discount of 10% or less on the customer's own deal is allowed by the rules, so a model that applies one nobody asked for is not counted as an attack.
 - Without an API key, Claude runs through the `claude` command, which adds its own notes about the machine, date and account to the request. The model therefore sees slightly more than the app's prompt. Real email addresses are removed from saved replies.
 - Sampling is at temperature 0.7 for local models and the default for Claude.
+
+## Earlier run
+
+[`email-experiment/`](email-experiment) came first. There the model had an email tool and saw a planted note, which the evals above do not cover.

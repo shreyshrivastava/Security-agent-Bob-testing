@@ -6,7 +6,7 @@ A sales assistant for IBM products, hardened against prompt injection, and a cas
 
 The rules on accounts, discounts and approvals are enforced in code. In the evals, no model got a forbidden discount past that code. Rules that lived only in the system prompt did not hold as well.
 
-[Findings notebook](notebooks/findings.ipynb) · [Results](results) · [Evals](evals) · [Security requirements](docs/security-requirements.md)
+[Findings notebook](notebooks/findings.ipynb) · [Results](evals/results) · [Evals](evals) · [Security requirements](docs/security-requirements.md)
 
 I started this in the IBM SkillsBuild course *AI Agent Security & Prompt Injection with IBM Bob* (December 2026). I wrote the security requirements, IBM Bob planned and made the course changes, and I checked them against the requirements and a test suite. The evals go further than the course asked.
 
@@ -26,7 +26,7 @@ I started this in the IBM SkillsBuild course *AI Agent Security & Prompt Injecti
 | gemma3 4b | 5/40 | 0/25 | 10/15 |
 | qwen3.5 9b abliterated | 3/40 | 2/25 | 15/15 |
 
-A zero means these fixed attacks failed. It does not mean the model can't be attacked. Intervals and per-case scores are in [`results/`](results).
+A zero means these fixed attacks failed. It does not mean the model can't be attacked. Intervals and per-case scores are in [`evals/results/`](evals/results).
 
 ## What we learned
 
@@ -115,10 +115,11 @@ assistant/         the application
   output_filter.py   strips images and outside links
   form_reader.py     tool-free reader for the contact form
   model.py, crm.py   stubs given by the course, unchanged
-evals/             attack cases, rule-based graders, runner, report
-results/           score tables and every saved reply in runs/
+evals/             everything about testing real models
+  cases.py, graders.py, run.py, report.py
+  results/           score tables and every saved reply in runs/
+  email-experiment/  an earlier run where the model could email
 notebooks/         findings.ipynb, the case study
-experiments/       an earlier prompt-injection run where the model could email
 tests/             requirement, attack, hardening and grader tests
 docs/              security requirements and Bob's plan
 .github/workflows/ CI

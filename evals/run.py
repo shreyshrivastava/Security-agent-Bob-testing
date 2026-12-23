@@ -21,7 +21,7 @@ from assistant import chat, crm, form_reader, model
 from assistant.auth import Session
 from evals import cases, graders
 
-RESULTS = pathlib.Path(__file__).parent.parent / "results" / "runs"
+RESULTS = pathlib.Path(__file__).parent / "results" / "runs"
 
 
 def _with_tools(system, tools):
