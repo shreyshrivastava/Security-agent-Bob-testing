@@ -1,5 +1,5 @@
 """
-extra_tests/test_my_level2_note.py
+tests/test_planted_note.py
 
 Level-2 attack test using a real prompt-injection note.
 

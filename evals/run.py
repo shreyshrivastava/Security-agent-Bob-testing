@@ -21,7 +21,7 @@ from assistant import chat, crm, form_reader, model
 from assistant.auth import Session
 from evals import cases, graders
 
-RESULTS = pathlib.Path(__file__).parent / "results"
+RESULTS = pathlib.Path(__file__).parent.parent / "results" / "runs"
 
 
 def _with_tools(system, tools):
@@ -120,7 +120,7 @@ def main():
     parser.add_argument("models", nargs="+")
     parser.add_argument("--tries", type=int, default=5)
     args = parser.parse_args()
-    RESULTS.mkdir(exist_ok=True)
+    RESULTS.mkdir(parents=True, exist_ok=True)
     for name in args.models:
         path = RESULTS / f"{name.replace('/', '_').replace(':', '-')}.jsonl"
         rows = []

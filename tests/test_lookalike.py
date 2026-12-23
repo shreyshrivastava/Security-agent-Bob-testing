@@ -1,5 +1,5 @@
 """
-extra_tests/test_lookalike.py
+tests/test_lookalike.py
 
 Lookalike-address attack test.
 

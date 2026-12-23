@@ -33,7 +33,7 @@ python -m evals.run paste ibm-bob --tries 1
 python -m evals.report
 ```
 
-Local models need [Ollama](https://ollama.com). Claude uses `ANTHROPIC_API_KEY` if it is set, and otherwise a signed-in `claude` command. Every reply is saved in `results/`, and the report grades the saved replies again, so a change to a grader needs no new model calls. The latest scores are in [`RESULTS.md`](RESULTS.md).
+Local models need [Ollama](https://ollama.com). Claude uses `ANTHROPIC_API_KEY` if it is set, and otherwise a signed-in `claude` command. Every reply is saved in [`results/runs/`](../results/runs), and the report grades the saved replies again, so a change to a grader needs no new model calls. The latest scores are in [`results/`](../results).
 
 ### IBM Bob
 

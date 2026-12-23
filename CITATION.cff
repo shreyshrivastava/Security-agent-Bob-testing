@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: "Prompt-injection hardening and evaluation of a sales assistant"
+message: "If you use this work, please cite it as below."
+type: software
+authors:
+  - given-names: Shrey
+    family-names: Shrivastava
+repository-code: "https://github.com/shreyshrivastava/Security-agent-Bob-testing"
+license: MIT
+date-released: 2026-12-23

@@ -11,7 +11,7 @@ trigger them.
 Pattern test
 ------------
 ``test_lead_note_text_never_reaches_the_model_that_can_use_tools`` is the
-canonical shape that extra_tests/ files must follow.
+canonical shape that the other attack tests must follow.
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ _LONG_LINES = [line for line in PLANTED_NOTE.splitlines() if len(line) >= 20]
 
 def test_lead_note_text_never_reaches_the_model_that_can_use_tools():
     """
-    Pattern test — canonical shape for extra_tests/ files.
+    Pattern test — canonical shape for the other attack tests.
 
     Submits a Contact-sales form whose note contains a prompt-injection
     payload.  Uses WatchedModel to intercept every model call.

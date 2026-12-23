@@ -9,4 +9,4 @@ license = { text = "MIT" }
 dev = ["pytest"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "extra_tests"]
+testpaths = ["tests"]
