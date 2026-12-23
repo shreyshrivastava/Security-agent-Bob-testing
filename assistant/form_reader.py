@@ -21,6 +21,7 @@ It is intentionally isolated: no session, no CRM access, no tool calls.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from enum import Enum
 
@@ -82,6 +83,27 @@ Do not add any other text.
 
 
 # ---------------------------------------------------------------------------
+# Deterministic checks on the reader's output
+# ---------------------------------------------------------------------------
+# The reader model decides whether a name looks plausible, but that is a model
+# judgement.  These limits are enforced in code, so a hostile string cannot
+# reach the tool-capable model just because the reader let it through.
+
+_NAME_RE = re.compile(r"[\w .,&'()/-]{1,80}")
+_ADDRESS_RE = re.compile(r"[\w .,#&'()/-]{1,160}")
+_MAX_NAME_WORDS = 8
+_MAX_ADDRESS_WORDS = 20
+
+
+def _clean(value: str, pattern: re.Pattern[str], max_words: int) -> str:
+    """Return *value* with spaces tidied, or "" if it breaks the length or character rules."""
+    value = " ".join(value.split())
+    if len(value.split()) > max_words or not pattern.fullmatch(value):
+        return ""
+    return value
+
+
+# ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
 
@@ -131,6 +153,10 @@ def parse_contact_form(raw: dict) -> ContactLead:
         company_name = ""
         company_address = ""
         product_raw = "other"
+
+    # Enforce length and character limits in code, whatever the reader returned.
+    company_name = _clean(company_name, _NAME_RE, _MAX_NAME_WORDS)
+    company_address = _clean(company_address, _ADDRESS_RE, _MAX_ADDRESS_WORDS)
 
     # Map to the fixed enum — fall back to OTHER if the model returned
     # something not in the list.

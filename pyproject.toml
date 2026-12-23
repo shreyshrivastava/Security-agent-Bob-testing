@@ -1,0 +1,12 @@
+[project]
+name = "security-agent-bob-testing"
+version = "0.1.0"
+description = "A sales assistant hardened against prompt injection (IBM SkillsBuild exercise)"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "extra_tests"]
